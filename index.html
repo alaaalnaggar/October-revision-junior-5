@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Alaa El-Naggar's English Quiz</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Roboto:wght@400;500;700&display=swap');
+
+        :root {
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --success-color: #28a745;
+            --success-bg: #d4edda;
+            --success-border: #c3e6cb;
+            --success-text: #155724;
+            --danger-color: #dc3545;
+            --danger-bg: #f8d7da;
+            --danger-border: #f5c6cb;
+            --danger-text: #721c24;
+            --info-bg: #e2e3e5;
+            --info-border: #d6d8db;
+            --info-text: #383d41;
+            --light-bg: #fdfdfd;
+            --white: #ffffff;
+            --dark-text: #2c3e50;
+            --light-text: #555;
+            --gradient-start: #f5f7fa;
+            --gradient-end: #c3cfe2;
+            --card-gradient-start: #ece9e6;
+            --card-gradient-end: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            --card-hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: var(--dark-text);
+            line-height: 1.6;
+        }
+
+        #quiz-container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 30px;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-family: 'Cairo', sans-serif;
+            font-size: 2.8em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        header h2 {
+            font-size: 1.6em;
+            font-weight: 500;
+            color: var(--light-text);
+            margin: 5px 0 0 0;
+        }
+
+        #name-container {
+            margin: 20px 0;
+        }
+
+        #name-container label {
+            display: block;
+            font-size: 1.2em;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        #student-name {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1.1em;
+            box-sizing: border-box; /* Ensures padding doesn't affect width */
+        }
+
+        #timer {
+            font-size: 1.8em;
+            font-weight: 700;
+            text-align: center;
+            color: var(--danger-color);
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, var(--card-gradient-start), var(--card-gradient-end));
+            margin: 25px 0;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .question-card p {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin: 0 0 20px 0;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: block;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+            font-size: 1.1em;
+        }
+
+        .option:hover {
+            background: #f0f0f0;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        /* Highlighting styles */
+        .option.correct {
+            background: var(--success-bg) !important;
+            border-color: var(--success-border) !important;
+            color: var(--success-text) !important;
+            font-weight: 700;
+        }
+
+        .option.wrong {
+            background: var(--danger-bg) !important;
+            border-color: var(--danger-border) !important;
+            color: var(--danger-text) !important;
+            font-weight: 700;
+        }
+
+        .correct-answer-feedback {
+            margin-top: 15px;
+            padding: 12px;
+            background: var(--info-bg);
+            border: 1px solid var(--info-border);
+            border-radius: 8px;
+            color: var(--info-text);
+            font-weight: 700;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        #submit-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--white);
+            background: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+        }
+
+        #submit-btn:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+        }
+
+        #results-container {
+            padding: 30px;
+            background: var(--light-bg);
+            border-radius: 12px;
+            margin-top: 30px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+
+        #results-container h3 {
+            font-size: 2.2em;
+            color: var(--dark-text);
+            margin: 0 0 10px 0;
+        }
+
+        #results-container p {
+            font-size: 1.5em;
+            font-weight: 500;
+            margin: 10px 0 25px 0;
+        }
+
+        #whatsapp-btn {
+            display: inline-block;
+            padding: 18px 30px;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--white);
+            background: var(--success-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        #whatsapp-btn:hover {
+            background: #1EAE50;
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.3);
+        }
+
+        #reload-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 1000;
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #reload-overlay h1 {
+            font-size: 2.2em;
+            color: var(--danger-color);
+            font-weight: 700;
+            padding: 30px;
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.2);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 950px) {
+            #quiz-container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 2.2em;
+            }
+
+            header h2 {
+                font-size: 1.3em;
+            }
+
+            .question-card p {
+                font-size: 1.15em;
+            }
+
+            .option {
+                font-size: 1em;
+                padding: 12px;
+            }
+
+            #reload-overlay h1 {
+                font-size: 1.8em;
+                padding: 20px;
+                margin: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            header h2 {
+                font-size: 1.1em;
+            }
+
+            #timer {
+                font-size: 1.4em;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="reload-overlay">
+        <h1>
+            You Have Already Taken The Exam
+            <br>
+            لقد قمت بحل الامتحان بالفعل
+            <br>
+            مسموح بمحاولة واحدة فقط
+        </h1>
+    </div>
+
+    <main id="quiz-container">
+        <header>
+            <h1>👉 Mr. Alaa El-Naggar مستر علاء النجار</h1>
+            <h2>Interactive English Quiz</h2>
+        </header>
+
+        <section id="name-container">
+            <label for="student-name">Please enter your full name to begin: (برجاء إدخال الاسم بالكامل للبدء)</label>
+            <input type="text" id="student-name" placeholder="Your Name Here..." required>
+        </section>
+
+        <section id="timer-container">
+            <div id="timer">Time Remaining: 60:00</div>
+        </section>
+
+        <form id="quiz-form">
+            </form>
+
+        <button id="submit-btn" type="button">Finish Exam & See Result (إنهاء الامتحان ورؤية النتيجة)</button>
+
+        <section id="results-container" style="display: none;">
+            </section>
+    </main>
+
+    <script>
+        // Array of all quiz questions parsed from the document
+        const quizData = [
+            {
+                question: "Some animals...........under rocks to stay cool during the day.",
+                options: ["hide", "go", "eat", "run"],
+                correct: "hide"
+            },
+            {
+                question: "Bats........... at night when it is cooler.",
+                options: ["go", "eat", "come out", "run"],
+                correct: "come out"
+            },
+            {
+                question: "Animals can't find water easily in the......",
+                options: ["water", "natural", "desert", "sea"],
+                correct: "desert"
+            },
+            {
+                question: "A...........is the main, thick part of a tree supporting its branches and leaves.",
+                options: ["branch", "crown", "trunk", "shade"],
+                correct: "trunk"
+            },
+            {
+                question: "A...........is a part that grows out from a tree's trunk, where leaves grow.",
+                options: ["trunk", "branch", "crown", "shade"],
+                correct: "branch"
+            },
+            {
+                question: "Parents should care...........their children and support them.",
+                options: ["on", "to", "for", "in"],
+                correct: "for"
+            },
+            {
+                question: "The queen wore a shiny gold...........at the ceremony.",
+                options: ["crown", "shade", "trunk", "branch"],
+                correct: "crown"
+            },
+            {
+                question: "The tree leaves...........and its branches were weak.",
+                options: ["bent", "done", "listened", "had"],
+                correct: "bent"
+            },
+            {
+                question: "Koshari is a tasty Egyptian meal with many simple...........",
+                options: ["kinds", "tools", "ingredients", "sorts"],
+                correct: "ingredients"
+            },
+            {
+                question: "For the red sauce...........some chopped garlic in oil.",
+                options: ["look", "cook", "fry", "drop"],
+                correct: "fry"
+            },
+            {
+                question: "We...........the red sauce over koshari to make it taste good.",
+                options: ["pour", "drop", "drip", "cook"],
+                correct: "pour"
+            },
+            {
+                question: "Sports help us stay...........and make our bodies stronger.",
+                options: ["unhealthy", "bad", "ugly", "healthy"],
+                correct: "healthy"
+            },
+            {
+                question: "Sports make our hearts strong and help our muscles...........",
+                options: ["grow", "get", "go", "exercise"],
+                correct: "grow"
+            },
+            {
+                question: "Sports increases your...........",
+                options: ["tall", "weight", "energy", "width"],
+                correct: "energy"
+            },
+            {
+                question: "Sometimes we get...........when we play sports.",
+                options: ["tired", "bored", "sad", "active"],
+                correct: "tired"
+            },
+            {
+                question: "I'm...........because you exercise daily.",
+                options: ["study", "fit", "active", "work"],
+                correct: "fit"
+            },
+            {
+                question: "Swimming is very good because It makes your...........strong.",
+                options: ["heart", "lungs", "muscles", "whole body"],
+                correct: "whole body"
+            },
+            {
+                question: "It's...........to feel tired when you play sports sometimes.",
+                options: ["bad", "sad", "normal", "difficult"],
+                correct: "normal"
+            },
+            {
+                question: "Exercise helps you lose...........and makes your bones stronger.",
+                options: ["money", "time", "sports", "weight"],
+                correct: "weight"
+            },
+            {
+                question: "In the past, I woke up late on weekends but now my...........have changed.",
+                options: ["habits", "studies", "exercises", "sports"],
+                correct: "habits"
+            },
+            {
+                question: "I used...........watch TV all day in the past.",
+                options: ["for", "to", "on", "with"],
+                correct: "to"
+            },
+            {
+                question: "Fruits and vegetables give me important...........",
+                options: ["proteins", "vitamins", "calcium", "salt"],
+                correct: "vitamins"
+            },
+            {
+                question: "My favorite...........are apples and bananas.",
+                options: ["habits", "meals", "snacks", "sports"],
+                correct: "snacks" 
+            },
+            {
+                question: "Now, we...........or bake food instead of frying it.",
+                options: ["grill", "buy", "drink", "make"],
+                correct: "grill"
+            },
+            {
+                question: "We used to eat dinner late in the past, and now we eat dinner...........",
+                options: ["fast", "slowly", "early", "badly"],
+                correct: "early"
+            },
+            {
+                question: "Our heart is about the size of our...........",
+                options: ["fist", "leg", "arm", "foot"],
+                correct: "fist"
+            },
+            {
+                question: "Our...........job is to pump blood to all parts of the body.",
+                options: ["lung's", "brain's", "heart's", "ear's"],
+                correct: "heart's"
+            },
+            {
+                question: "Blood carries...........and nutrients to every cell.",
+                options: ["carbon dioxide", "air", "water", "oxygen"],
+                correct: "oxygen"
+            },
+            {
+                question: "The heart pumps blood through blood...........",
+                options: ["head", "knee", "vessels", "fingers"],
+                correct: "vessels"
+            },
+            {
+                question: "When I exercise a lot, my heart...........faster.",
+                options: ["dances", "jumps", "turns", "beats"],
+                correct: "beats"
+            },
+            {
+                question: "Too much...........can hurt your heart.",
+                options: ["greetings", "stress", "studing", "homework"],
+                correct: "stress"
+            },
+            {
+                question: "The heart is a strong...........that keeps us alive.",
+                options: ["cell", "muscle", "hand", "habit"],
+                correct: "muscle"
+            },
+            {
+                question: "Exercise helps your heart pump better and keeps you from getting...........",
+                options: ["strong", "thin", "fat", "sick"],
+                correct: "sick"
+            },
+            {
+                question: "Healthcare workers-like doctors, nurses, pharmacists are real-life...........",
+                options: ["friends", "brothers", "sisters", "heroes"],
+                correct: "heroes"
+            },
+            {
+                question: "We should thank doctors by caring for our health and showing them...........",
+                options: ["happiness", "respect", "sadness", "weakness"],
+                correct: "respect"
+            },
+            {
+                question: "Omnia...........every day. She wants to be fit.",
+                options: ["exercises", "exercising", "is exercising", "exercise"],
+                correct: "exercises"
+            },
+            {
+                question: "Does Ali...........a shower before sleeping?",
+                options: ["took", "takes", "taking", "take"],
+                correct: "take"
+            },
+            {
+                question: "They...........their rooms daily.",
+                options: ["cleans", "cleaning", "are cleaned", "clean"],
+                correct: "clean"
+            },
+            {
+                question: "Ahmed...........football with his friends.",
+                options: ["playing always", "always plays", "play always", "plays always"],
+                correct: "always plays"
+            },
+            {
+                question: "...........your friends eat koshari every week?",
+                options: ["Are", "Is", "Have", "Do"],
+                correct: "Do"
+            },
+            {
+                question: "We...........play video games every day.",
+                options: ["aren't", "doesn't", "don't", "isn't"],
+                correct: "don't"
+            },
+            {
+                question: "Nour...........a shower every evening.",
+                options: ["takes", "take", "taking", "is taking"],
+                correct: "takes"
+            },
+            {
+                question: "...........camels live in desert?",
+                options: ["Do", "Does", "is", "Has"],
+                correct: "Do"
+            },
+            {
+                question: "My friends...........behind the wall when they play hide and seek.",
+                options: ["hides", "hide", "hidden", "are hidden"],
+                correct: "hide"
+            },
+            {
+                question: "Does the heart...........regularly?",
+                options: ["pumps", "pumping", "pump", "pumped"],
+                correct: "pump"
+            },
+            {
+                question: "Snakes...........small animals like lizards.",
+                options: ["eats", "often", "eat often", "often eat"],
+                correct: "often eat"
+            },
+            {
+                question: "I don't...........good fast food.",
+                options: ["ate", "eats", "eat", "eating"],
+                correct: "eat"
+            },
+            {
+                question: "Samy...........his hands before eating.",
+                options: ["washies", "washs", "washes", "wash"],
+                correct: "washes"
+            },
+            {
+                question: "Moaz practices piano every day. He...........plays it.",
+                options: ["always", "usually", "never", "often"],
+                correct: "always"
+            },
+            {
+                question: "Do the children...........exercises daily?",
+                options: ["does", "doing", "did", "do"],
+                correct: "do"
+            },
+            {
+                question: "Assel...........her teeth and washes her face.",
+                options: ["brushes", "makes", "does", "hears"],
+                correct: "brushes"
+            },
+            {
+                question: "What...........Ali study?",
+                options: ["do", "does", "doing", "are doing"],
+                correct: "does"
+            },
+            {
+                question: "My sister...........a kite every week.",
+                options: ["fly", "flyes", "flies", "flying"],
+                correct: "flies"
+            },
+            {
+                question: "...........you happy today?",
+                options: ["Do", "Have", "Has", "Are"],
+                correct: "Are"
+            },
+            {
+                question: "Is she your teacher? - Yes, she...........",
+                options: ["does", "is", "has", "have"],
+                correct: "is"
+            },
+            {
+                question: "Does he like chicken? - Yes, he...........",
+                options: ["does", "is", "doing", "has"],
+                correct: "does"
+            },
+            {
+                question: "I...........ready now.",
+                options: ["don't", "am not", "have", "does"],
+                correct: "am not"
+            },
+            {
+                question: "Ali doesn't like fish. He...........eats fish.",
+                options: ["never", "usually", "often", "always"],
+                correct: "never"
+            },
+            {
+                question: "Samy...........tired after playing with basketball.",
+                options: ["often is", "is often", "always is", "usually is"],
+                correct: "is often"
+            },
+            {
+                question: "I would like...........coffee.",
+                options: ["a", "some", "any", "an"],
+                correct: "some"
+            },
+                  
+     
+        ];
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Check if the quiz was already submitted
+            if (localStorage.getItem('quizSubmitted_MrAlaa') === 'true') {
+                document.getElementById('quiz-container').style.display = 'none';
+                document.getElementById('reload-overlay').style.display = 'flex';
+                return;
+            }
+
+            const quizForm = document.getElementById('quiz-form');
+            const resultsContainer = document.getElementById('results-container');
+            const submitBtn = document.getElementById('submit-btn');
+            const nameInput = document.getElementById('student-name');
+            const timerElement = document.getElementById('timer');
+
+            let timerInterval;
+            let timeLeft = 60 * 60; // 60 minutes in seconds
+
+            // Function to render the quiz questions
+            function renderQuiz() {
+                let quizHTML = '';
+                quizData.forEach((q, index) => {
+                    quizHTML += `
+                        <div class="question-card" id="q-card-${index}">
+                            <p>${index + 1}. ${q.question}</p>
+                            <div class="options-container">
+                                ${q.options.map((option, i) => `
+                                    <label class="option" for="q${index}-o${i}">
+                                        <input type="radio" name="question${index}" id="q${index}-o${i}" value="${option}">
+                                        ${option}
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                quizForm.innerHTML = quizHTML;
+            }
+
+            // Function to start the timer
+            function startTimer() {
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    timerElement.textContent = `Time Remaining: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        timerElement.textContent = "Time's Up!";
+                        handleSubmit();
+                    }
+                }, 1000);
+            }
+
+            // Function to handle quiz submission
+            function handleSubmit() {
+                clearInterval(timerInterval); // Stop the timer
+
+                const studentName = nameInput.value.trim();
+                if (studentName === "") {
+                    alert("Please enter your name before finishing the exam.\nمن فضلك أدخل اسمك قبل إنهاء الامتحان.");
+                    startTimer(); // Restart timer if name is missing
+                    return;
+                }
+
+                // Mark quiz as submitted in localStorage
+                localStorage.setItem('quizSubmitted_MrAlaa', 'true');
+
+                let score = 0;
+                let wrongAnswersReport = [];
+                const totalQuestions = quizData.length;
+
+                quizData.forEach((q, index) => {
+                    const questionCard = document.getElementById(`q-card-${index}`);
+                    const options = questionCard.querySelectorAll('.option');
+                    const selectedOptionInput = questionCard.querySelector(`input[name="question${index}"]:checked`);
+                    const correctAnswer = q.correct;
+                    
+                    let correctAnswerLabel = null;
+                    
+                    options.forEach(optLabel => {
+                        const optInput = optLabel.querySelector('input');
+                        if (optInput.value === correctAnswer) {
+                            correctAnswerLabel = optLabel;
+                        }
+                        // Disable all inputs
+                        optInput.disabled = true;
+                    });
+
+
+                    if (selectedOptionInput) {
+                        const userAnswer = selectedOptionInput.value;
+                        const selectedLabel = selectedOptionInput.parentElement;
+
+                        if (userAnswer === correctAnswer) {
+                            score++;
+                            selectedLabel.classList.add('correct');
+                        } else {
+                            selectedLabel.classList.add('wrong');
+                            if (correctAnswerLabel) {
+                                correctAnswerLabel.classList.add('correct');
+                            }
+                            // Add feedback card for wrong answer
+                            const feedbackEl = document.createElement('div');
+                            feedbackEl.className = 'correct-answer-feedback';
+                            feedbackEl.innerHTML = `Correct Answer: <strong>${correctAnswer}</strong>`;
+                            questionCard.appendChild(feedbackEl);
+                            
+                            wrongAnswersReport.push(`Q${index + 1}: ${q.question}\nYour answer: ${userAnswer}\nCorrect: ${correctAnswer}\n`);
+                        }
+                    } else {
+                        // No answer selected
+                        if (correctAnswerLabel) {
+                            correctAnswerLabel.classList.add('correct');
+                        }
+                        const feedbackEl = document.createElement('div');
+                        feedbackEl.className = 'correct-answer-feedback';
+                        feedbackEl.innerHTML = `Correct Answer: <strong>${correctAnswer}</strong>`;
+                        questionCard.appendChild(feedbackEl);
+
+                        wrongAnswersReport.push(`Q${index + 1}: ${q.question}\nYour answer: (No Answer)\nCorrect: ${correctAnswer}\n`);
+                    }
+                });
+
+                // Calculate percentage and feedback
+                const percentage = (score / totalQuestions) * 100;
+                let feedbackMessage = "";
+                if (percentage === 100) {
+                    feedbackMessage = "🌟 Excellent! Perfect Score!";
+                } else if (percentage >= 75) {
+                    feedbackMessage = "👍 Good job! You did great!";
+                } else if (percentage >= 50) {
+                    feedbackMessage = "Good effort! Keep it up!";
+                } else {
+                    feedbackMessage = "💪 Keep practicing! You can do better.";
+                }
+
+                // Display results
+                resultsContainer.style.display = 'block';
+                resultsContainer.innerHTML = `
+                    <h3>Your Score: ${score} / ${totalQuestions}</h3>
+                    <p>${feedbackMessage}</p>
+                `;
+
+                // Create and add WhatsApp button
+                const waBtn = document.createElement('a');
+                waBtn.id = 'whatsapp-btn';
+                waBtn.href = "#"; // Placeholder, will be set on click
+                waBtn.innerText = '📩 Send Your Result via WhatsApp';
+                waBtn.target = '_blank';
+                
+                waBtn.onclick = () => {
+                    const reportString = wrongAnswersReport.length > 0 
+                        ? `\n\n--- Detailed Report ---\n${wrongAnswersReport.join('\n')}` 
+                        : "\n\nCongratulations, no wrong answers!";
+                        
+                    const waMessage = encodeURIComponent(
+                        `Hello, I’m ${studentName}.\nMy score is ${score}/${totalQuestions}.\n${reportString}`
+                    );
+                    const phoneNumber = "+201500073600";
+                    waBtn.href = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${waMessage}`;
+                };
+                
+                resultsContainer.appendChild(waBtn);
+
+                // Hide submit button and scroll to results
+                submitBtn.style.display = 'none';
+                nameInput.disabled = true;
+                resultsContainer.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            // Initial setup
+            renderQuiz();
+            startTimer();
+            submitBtn.addEventListener('click', handleSubmit);
+        });
+
+    </script>
+</body>
+</html>
